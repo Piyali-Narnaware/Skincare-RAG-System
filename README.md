@@ -106,11 +106,27 @@ jupyter notebook notebooks/skincare_rag_system.ipynb
 
 ---
 
-## Key Results
+## Results & Visualisations
 
-- **Sentiment accuracy**: DistilBERT achieves strong classification on skincare reviews
-- **Chunking comparison**: t-SNE visualisations show distinct embedding distributions per chunking strategy — semantic chunking preserves the most coherent topical groupings
-- **T5 generation**: Produces compact summaries of customer experiences and complaints
+### Sentiment Distribution per Product
+
+DistilBERT classifies each review as POSITIVE or NEGATIVE. The chart below shows the sentiment breakdown across all 51 products — enabling quick identification of customer satisfaction trends.
+
+![Sentiment Distribution](assets/sentiment_distribution.png)
+
+### Embedding Visualisation (t-SNE)
+
+Each chunking strategy produces a different embedding distribution. Semantic chunking (sentence-grouped) preserves the most coherent topical clusters, while arbitrary chunking yields the most uniform spread.
+
+| Arbitrary | Tree | Hierarchy | Semantic |
+|:---:|:---:|:---:|:---:|
+| ![Arbitrary](assets/tsne_arbitrary.png) | ![Tree](assets/tsne_tree.png) | ![Hierarchy](assets/tsne_hierarchy.png) | ![Semantic](assets/tsne_semantic.png) |
+
+### Review Analysis
+
+The most frequent terms in processed reviews reflect common skincare concerns — "skin", "product", "use", "face", "oil" dominate the corpus.
+
+![Word Frequency](assets/word_frequency.png)
 
 ---
 
