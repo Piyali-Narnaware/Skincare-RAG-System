@@ -28,10 +28,10 @@ env/
 .DS_Store
 Thumbs.db
 
-# Data
+# Vector store data
 *.db
 *.sqlite
 chroma/
 
-# Temp
+# Temp files
 ~$*

@@ -1,51 +1,122 @@
 # Skincare RAG System
 
-A Retrieval-Augmented Generation (RAG) system for skincare product recommendations. This project leverages large language models, sentiment analysis, and vector databases to provide intelligent responses to customer queries about skincare products.
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Transformers](https://img.shields.io/badge/transformers-4.41%2B-orange)
+![ChromaDB](https://img.shields.io/badge/chromadb-0.5%2B-green)
 
-## Overview
+A **Retrieval-Augmented Generation (RAG)** system that enables natural-language querying of skincare product data by combining semantic search, sentiment analysis, and generative AI.
 
-This system processes skincare product information and customer reviews to answer user queries about products, ingredients, and customer sentiment. It combines multiple NLP techniques to deliver accurate and context-aware responses.
+Users can ask questions about product ingredients, customer sentiment, skin-type suitability, and more — the system retrieves relevant context from a vector store and generates concise, accurate answers.
 
-## Key Components
+---
 
-1. **Data Loading & Preprocessing** - Loads product info and customer reviews, performs text cleaning, tokenization, and lemmatization
-2. **Sentiment Analysis** - Uses DistilBERT to classify reviews as positive or negative
-3. **Chunking & Embedding** - Implements multiple chunking strategies (arbitrary, tree, hierarchical, semantic) and generates embeddings using SentenceTransformer (`all-MiniLM-L6-v2`)
-4. **Vector Store** - Stores embeddings in ChromaDB for efficient similarity search
-5. **Query Handling** - Uses T5-small model to generate responses to user queries based on retrieved context
+## Demo Queries
 
-## Dataset
-
-- **Product Info**: 51 skincare products with ingredients, prices, categories, and highlights
-- **Customer Reviews**: 252 filtered reviews with ratings, sentiment, and user metadata
-
-## Tech Stack
-
-- Python, Pandas, NLTK
-- HuggingFace Transformers (DistilBERT, T5-small)
-- Sentence Transformers (`all-MiniLM-L6-v2`)
-- ChromaDB (vector database)
-- LlamaIndex
-
-## Getting Started
-
-### Prerequisites
-
-```bash
-pip install pandas nltk transformers sentence-transformers chromadb llama-index ipywidgets
+```
+What are the ingredients of P439055?
+Is P139000 suitable for sensitive skin?
+What is the overall sentiment for P421277?
+Compare the reviews of P439055 and P139000.
+Summarize complaints about P460779.
 ```
 
-### Usage
+---
 
-Open the Jupyter notebook `U5587270_IB9CW0.ipynb` and run all cells. The notebook walks through the complete pipeline from data loading to query handling.
+## Architecture
+
+```
+┌─────────────┐    ┌──────────────┐    ┌───────────────┐
+│  Product &   │───▶│  Text Pre-   │───▶│   Chunking    │
+│  Review CSV  │    │  processing  │    │  (4 methods)  │
+└─────────────┘    └──────────────┘    └───────┬───────┘
+                                               │
+┌─────────────┐    ┌──────────────┐            │
+│  User Query │───▶│  T5-small    │            ▼
+│  (natural   │    │  Generator   │    ┌───────────────┐
+│   language) │    └──────┬───────┘    │  Sentence-    │
+└─────────────┘           │            │  Transformer  │
+                          │            │  Embeddings   │
+                          ▼            └───────┬───────┘
+                   ┌──────────────────┐        │
+                   │  Intent Router   │◀───────┘
+                   │  + Vector Store  │
+                   │  (ChromaDB)      │
+                   └──────────────────┘
+```
+
+### Pipeline Steps
+
+1. **Data Loading** — Product info (51 items) and customer reviews (252 entries) from Sephora
+2. **Preprocessing** — Tokenization, stopword removal, lemmatization via NLTK
+3. **Sentiment Analysis** — DistilBERT classifies each review as POSITIVE / NEGATIVE
+4. **Chunking** — Four strategies compared: arbitrary (fixed-size), tree (POS-tagged), hierarchy (paragraph), semantic (sentence-grouped)
+5. **Embedding & Indexing** — `all-MiniLM-L6-v2` generates vector embeddings stored in ChromaDB
+6. **Query Handling** — T5-small generates answers for open-ended questions (durability, experience, complaints); rule-based routing handles structured intents (ingredients, sentiment counts, skin suitability)
+
+---
 
 ## Project Structure
 
 ```
-├── U5587270_IB9CW0.ipynb      # Main notebook with full implementation
-├── filtered_reviews.csv        # Customer review dataset
-├── product_info(file).csv      # Product information dataset
-├── U5587270_IB9CW0.docx        # Project documentation
-├── .gitignore
+├── src/                          # Reusable Python package
+│   ├── preprocessing.py          # Data loading, NLTK cleaning, merging
+│   ├── sentiment.py              # DistilBERT sentiment pipeline
+│   ├── chunking.py               # 4 chunking strategies
+│   ├── embedding_store.py        # SentenceTransformer + ChromaDB
+│   ├── query_engine.py           # Intent router + T5 generation
+│   └── pipeline.py               # End-to-end orchestration
+├── notebooks/
+│   └── skincare_rag_system.ipynb # Walkthrough notebook
+├── data/
+│   ├── product_info.csv          # Product catalog (51 products)
+│   └── filtered_reviews.csv      # Customer reviews (252 entries)
+├── requirements.txt
+├── setup.py
 └── README.md
 ```
+
+---
+
+## Installation
+
+```bash
+git clone https://github.com/Piyali-Narnaware/Skincare-RAG-System.git
+cd Skincare-RAG-System
+pip install -r requirements.txt
+```
+
+### Using the Python package
+
+```python
+from src.pipeline import Pipeline
+from src.query_engine import QueryEngine
+
+data = Pipeline().run()
+engine = QueryEngine(data)
+
+print(engine.handle("What are the ingredients of P439055?"))
+print(engine.handle("What is the overall sentiment for P421277?"))
+```
+
+### Using the Jupyter notebook
+
+```bash
+jupyter notebook notebooks/skincare_rag_system.ipynb
+```
+
+---
+
+## Key Results
+
+- **Sentiment accuracy**: DistilBERT achieves strong classification on skincare reviews
+- **Chunking comparison**: t-SNE visualisations show distinct embedding distributions per chunking strategy — semantic chunking preserves the most coherent topical groupings
+- **T5 generation**: Produces compact summaries of customer experiences and complaints
+
+---
+
+## Dependencies
+
+- Python 3.10+
+- PyTorch, Transformers, Sentence-Transformers
+- ChromaDB, scikit-learn, NLTK
+- Pandas, NumPy, Matplotlib, Seaborn
