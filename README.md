@@ -31,7 +31,13 @@ The repository includes sentiment and embedding visualisations plus a walkthroug
 
 The system analyses product descriptions and customer reviews. It does not provide medical advice or validate product suitability for an individual's health needs.
 
-## Visuals\n\n![Review sentiment distribution](assets/sentiment_distribution.png)\n\nThe repository also includes embedding and review-frequency charts in `assets/`.\n\n## Run locally
+## Visuals
+
+![Review sentiment distribution](assets/sentiment_distribution.png)
+
+The repository also includes embedding and review-frequency charts in `assets/`.
+
+## Run locally
 
 ```bash
 git clone https://github.com/Piyali-Narnaware/Skincare-RAG-System.git
